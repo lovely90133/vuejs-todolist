@@ -190,7 +190,6 @@ export default {
   computed: {
     todos () {
       const todos = this.$store.getters.todos
-      console.log('todos:', todos)
       return todos
     },
 
@@ -202,7 +201,6 @@ export default {
         }
       })
       const tags = Array.from(tagsSet)
-      console.log('allTags:', tags)
       return tags
     },
 
@@ -229,7 +227,6 @@ export default {
         })
       }
 
-      console.log('filteredTodos:', result)
       return result
     }
   },
@@ -238,7 +235,6 @@ export default {
     addTodo () {
       if (!this.newTodo.trim()) return
 
-      console.log('newTags:', this.newTags)
       this.$store.dispatch('addTodo', {
         title: this.newTodo.trim(),
         tags: [...this.newTags]
@@ -250,10 +246,8 @@ export default {
     },
 
     addNewTag () {
-      console.log('addNewTag called, tempNewTag:', this.tempNewTag)
       if (this.tempNewTag.trim() && !this.newTags.includes(this.tempNewTag.trim())) {
         this.newTags.push(this.tempNewTag.trim())
-        console.log('newTags after push:', this.newTags)
       }
       this.tempNewTag = ''
     },
