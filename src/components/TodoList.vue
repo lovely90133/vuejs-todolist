@@ -67,6 +67,13 @@
           @keyup.enter="addNewTag"
           @blur="addNewTag"
         >
+          <el-button
+            slot="append"
+            size="mini"
+            @click="addNewTag"
+          >
+            添加
+          </el-button>
         </el-input>
       </div>
     </div>
@@ -108,8 +115,8 @@
                   placeholder="输入标签后回车添加"
                   size="mini"
                   style="width: 120px"
-                  @keyup.enter="addEditTag"
-                  @blur="addEditTag"
+                  @keyup.enter.native="addEditTag"
+                  @blur.native="addEditTag"
                 >
                 </el-input>
               </div>
@@ -182,7 +189,9 @@ export default {
 
   computed: {
     todos () {
-      return this.$store.getters.todos
+      const todos = this.$store.getters.todos
+      console.log('todos:', todos)
+      return todos
     },
 
     allTags () {
@@ -192,7 +201,9 @@ export default {
           todo.tags.forEach(tag => tagsSet.add(tag))
         }
       })
-      return Array.from(tagsSet)
+      const tags = Array.from(tagsSet)
+      console.log('allTags:', tags)
+      return tags
     },
 
     filteredTodos () {
@@ -218,6 +229,7 @@ export default {
         })
       }
 
+      console.log('filteredTodos:', result)
       return result
     }
   },
@@ -226,6 +238,7 @@ export default {
     addTodo () {
       if (!this.newTodo.trim()) return
 
+      console.log('newTags:', this.newTags)
       this.$store.dispatch('addTodo', {
         title: this.newTodo.trim(),
         tags: [...this.newTags]
@@ -237,8 +250,10 @@ export default {
     },
 
     addNewTag () {
+      console.log('addNewTag called, tempNewTag:', this.tempNewTag)
       if (this.tempNewTag.trim() && !this.newTags.includes(this.tempNewTag.trim())) {
         this.newTags.push(this.tempNewTag.trim())
+        console.log('newTags after push:', this.newTags)
       }
       this.tempNewTag = ''
     },
@@ -301,6 +316,12 @@ export default {
 
     clearSearch () {
       this.searchKeyword = ''
+    },
+
+    handleKeyUp (event) {
+      if (event.key === 'Enter') {
+        this.addNewTag()
+      }
     }
   }
 }

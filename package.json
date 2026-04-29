@@ -5,7 +5,7 @@
   "scripts": {
     "Dev": "vue-cli-service serve",
     "client:start": "vue-cli-service serve",
-    "server:start": "json-server --static . --watch src/assets/data.json",
+    "server:start": "json-server --static . --watch src/assets/data.json --port 3001",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint",
     "test:unit": "vue-cli-service test:unit",

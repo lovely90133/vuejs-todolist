@@ -1,13 +1,32 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
-import axios from 'axios';
 
 Vue.use(Vuex);
 
+// 从localStorage加载数据
+const loadFromLocalStorage = () => {
+  try {
+    const todos = localStorage.getItem('todos');
+    return todos ? JSON.parse(todos) : [];
+  } catch (error) {
+    console.error('Error loading todos from localStorage:', error);
+    return [];
+  }
+};
+
+// 保存数据到localStorage
+const saveToLocalStorage = (todos) => {
+  try {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  } catch (error) {
+    console.error('Error saving todos to localStorage:', error);
+  }
+};
+
 export default new Vuex.Store({
   state: {
-      todos: [],
-      loading: true,
+      todos: loadFromLocalStorage(),
+      loading: false,
   },
   getters: {
       todos: state => state.todos
@@ -18,13 +37,16 @@ export default new Vuex.Store({
       },
       SET_TODOS (state, todos) {
           state.todos = todos
+          saveToLocalStorage(todos)
       },
       ADD_TODO (state, todoObject) {
           state.todos.push(todoObject)
+          saveToLocalStorage(state.todos)
       },
       DELETE_TODO (state, todo) {
           var todos = state.todos
           todos.splice(todos.indexOf(todo), 1)
+          saveToLocalStorage(todos)
       },
       UPDATE_TODO (state, todo) {
           var todos = state.todos
@@ -34,6 +56,7 @@ export default new Vuex.Store({
               }
           });
           state.todos = todos;
+          saveToLocalStorage(todos)
       },
       CLEAR_NEW_TODO (state) {
           state.newTodo = ''
@@ -42,13 +65,9 @@ export default new Vuex.Store({
   actions: {
       loadTodos ({ commit }) {
           commit('SET_LOADING', true)
-          axios
-              .get('http://localhost:3000/todos')
-              .then(r => r.data)
-              .then(todos => {
-                  commit('SET_TODOS', todos)
-                  commit('SET_LOADING', false)
-              })
+          const todos = loadFromLocalStorage()
+          commit('SET_TODOS', todos)
+          commit('SET_LOADING', false)
       },
       addTodo ({ commit}, { title, tags } ) {
           if (!title) {
@@ -60,25 +79,17 @@ export default new Vuex.Store({
               tags: tags || [],
               id: randomId()
           }
-          axios.post('http://localhost:3000/todos', todo).then(() => {
-              commit('ADD_TODO', todo);
-          })
+          commit('ADD_TODO', todo);
       },
       deleteTodo ({ commit }, todo) {
-          axios.delete(`http://localhost:3000/todos/${todo.id}`).then(() => {
-              commit('DELETE_TODO', todo);
-          })
+          commit('DELETE_TODO', todo);
       },
       toggleTodo({ commit }, todo){
           const updatedTodo = { ...todo, completed: !todo.completed };
-          axios.put(`http://localhost:3000/todos/${todo.id}`, updatedTodo).then(() => {
-              commit('UPDATE_TODO', updatedTodo);
-          })
+          commit('UPDATE_TODO', updatedTodo);
       },
       editTodo({ commit }, todo){
-          axios.put(`http://localhost:3000/todos/${todo.id}`, todo).then(() => {
-              commit('UPDATE_TODO', todo);
-          })
+          commit('UPDATE_TODO', todo);
       },
       clearNewTodo ({ commit }) {
           commit('CLEAR_NEW_TODO')
