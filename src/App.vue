@@ -9,7 +9,7 @@
   </div>
 </template>
 
-<style lang="scss">
+<style>
 #app {
   font-family: 'Avenir', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -20,14 +20,14 @@
 }
 #nav {
   padding: 30px;
-  a {
-    font-weight: bold;
-    color: #A6B0FA;
-    &.router-link-exact-active {
-      color: #42b983;
-    }
-    text-decoration: none;
-  }
+}
+#nav a {
+  font-weight: bold;
+  color: #A6B0FA;
+  text-decoration: none;
+}
+#nav a.router-link-exact-active {
+  color: #42b983;
 }
 
 #todo-panel {

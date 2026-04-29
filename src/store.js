@@ -50,13 +50,14 @@ export default new Vuex.Store({
                   commit('SET_LOADING', false)
               })
       },
-      addTodo ({ commit}, todoItem ) {
-          if (!todoItem) {
+      addTodo ({ commit}, { title, tags } ) {
+          if (!title) {
               return
           }
           const todo = {
-              title: todoItem,
+              title: title,
               completed: false,
+              tags: tags || [],
               id: randomId()
           }
           axios.post('http://localhost:3000/todos', todo).then(() => {
@@ -68,10 +69,14 @@ export default new Vuex.Store({
               commit('DELETE_TODO', todo);
           })
       },
-      updateTodo({ commit }, todo){
-          const updatedTodo = todo;
-          updatedTodo.completed = !updatedTodo.completed;
+      toggleTodo({ commit }, todo){
+          const updatedTodo = { ...todo, completed: !todo.completed };
           axios.put(`http://localhost:3000/todos/${todo.id}`, updatedTodo).then(() => {
+              commit('UPDATE_TODO', updatedTodo);
+          })
+      },
+      editTodo({ commit }, todo){
+          axios.put(`http://localhost:3000/todos/${todo.id}`, todo).then(() => {
               commit('UPDATE_TODO', todo);
           })
       },
